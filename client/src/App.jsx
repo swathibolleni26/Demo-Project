@@ -1,122 +1,58 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { motion, useMotionValue, useSpring } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+import { create } from 'zustand'
+import { FiArrowUpRight, FiCode, FiGithub, FiLinkedin, FiMail, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi'
 import './App.css'
 
+gsap.registerPlugin(ScrollTrigger)
+
+const useTheme = create((set) => ({
+  theme: localStorage.getItem('portfolio-theme') || 'dark',
+  accent: localStorage.getItem('portfolio-accent') || 'cyan',
+  setTheme: (theme) => { localStorage.setItem('portfolio-theme', theme); set({ theme }) },
+  setAccent: (accent) => { localStorage.setItem('portfolio-accent', accent); set({ accent }) },
+}))
+
+const projects = [
+  { number: '01', title: 'Orbital Finance', type: 'Product system', description: 'A calmer command center for teams moving money across borders.', tags: ['React', 'Node.js', 'MongoDB'], image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85' },
+  { number: '02', title: 'Northstar Health', type: 'Care platform', description: 'Making preventative care feel personal, clear, and beautifully human.', tags: ['Next.js', 'Typescript', 'Design system'], image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=85' },
+  { number: '03', title: 'Arc Atelier', type: 'Creative tooling', description: 'An editorial workspace for independent makers and small studios.', tags: ['WebGL', 'GSAP', 'Supabase'], image: 'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=1200&q=85' },
+]
+const skills = ['React', 'TypeScript', 'Node.js', 'MongoDB', 'GSAP', 'Motion design', 'Design systems', 'Product strategy']
+const ProjectPage = lazy(() => import('./pages/ProjectPage.jsx'))
+
 function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  const { theme, accent } = useTheme()
+  const cursorX = useMotionValue(-100)
+  const cursorY = useMotionValue(-100)
+  const springX = useSpring(cursorX, { stiffness: 500, damping: 35 })
+  const springY = useSpring(cursorY, { stiffness: 500, damping: 35 })
+  useEffect(() => { document.documentElement.dataset.theme = theme; document.documentElement.dataset.accent = accent }, [theme, accent])
+  useEffect(() => { const move = (event) => { cursorX.set(event.clientX); cursorY.set(event.clientY) }; window.addEventListener('pointermove', move); return () => window.removeEventListener('pointermove', move) }, [cursorX, cursorY])
+  useEffect(() => { const lenis = new Lenis({ lerp: 0.08, smoothWheel: true }); let frame; const raf = (time) => { lenis.raf(time); frame = requestAnimationFrame(raf) }; frame = requestAnimationFrame(raf); return () => { cancelAnimationFrame(frame); lenis.destroy() } }, [])
+  useEffect(() => { const context = gsap.context(() => { gsap.to('.hero-orbit', { y: 110, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }) }); return () => context.revert() }, [])
+  return <BrowserRouter><motion.div className="cursor-dot" style={{ x: springX, y: springY }} /><div className="site-shell"><Aurora /><Navbar /><ProgressBar /><Routes><Route path="/" element={<Home />} /><Route path="/projects/:slug" element={<Suspense fallback={<LoadingScreen />}><ProjectPage /></Suspense>} /><Route path="*" element={<Home />} /></Routes><SocialDock /><Footer /></div></BrowserRouter>
 }
-
+function Aurora() { return <div className="aurora" aria-hidden="true"><div className="noise" /><div className="mesh mesh-one" /><div className="mesh mesh-two" /><div className="mesh mesh-three" /></div> }
+function Navbar() { const [open, setOpen] = useState(false); const { theme, setTheme, accent, setAccent } = useTheme(); const links = [['Work', '/#work'], ['About', '/#about'], ['Notes', '/#notes'], ['Contact', '/#contact']]; return <header className={`navbar ${open ? 'is-open' : ''}`}><Link className="brand" to="/" onClick={() => setOpen(false)} aria-label="Alex Morgan home"><span className="brand-mark">A</span><span>Alex Morgan</span></Link><nav className="nav-links" aria-label="Main navigation">{links.map(([label, path]) => <a key={label} href={path} onClick={() => setOpen(false)}>{label}</a>)}</nav><div className="nav-actions"><div className="accent-picker" aria-label="Accent color"><button className={`accent-swatch ${accent === 'cyan' ? 'active' : ''}`} onClick={() => setAccent('cyan')} aria-label="Cyan accent" /><button className={`accent-swatch amber ${accent === 'amber' ? 'active' : ''}`} onClick={() => setAccent('amber')} aria-label="Amber accent" /><button className={`accent-swatch pink ${accent === 'pink' ? 'active' : ''}`} onClick={() => setAccent('pink')} aria-label="Pink accent" /></div><button className="icon-button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <FiSun /> : <FiMoon />}</button><a className="nav-cta" href="#contact">Let's talk <FiArrowUpRight /></a><button className="menu-button icon-button" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <FiX /> : <FiMenu />}</button></div></header> }
+function ProgressBar() { const ref = useRef(null); useEffect(() => { const update = () => { const max = document.documentElement.scrollHeight - window.innerHeight; if (ref.current) ref.current.style.transform = `scaleX(${max ? window.scrollY / max : 0})` }; window.addEventListener('scroll', update, { passive: true }); return () => window.removeEventListener('scroll', update) }, []); return <div ref={ref} className="progress-bar" aria-hidden="true" /> }
+function Home() { const location = useLocation(); useEffect(() => { if (location.hash) requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth' })) }, [location.hash]); return <main><Hero /><About /><Work /><Experience /><Notes /><Contact /></main> }
+function Reveal({ children, className = '' }) { return <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div> }
+function MagneticButton({ children, href = '#contact' }) { return <motion.a href={href} className="button" whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>{children}<FiArrowUpRight /></motion.a> }
+function Hero() { return <section className="hero section-wrap"><div className="hero-copy"><p className="eyebrow"><span className="status-dot" /> Available for select projects · 2025</p><h1>Designing the <em>next</em><br /> digital feeling.</h1><p className="hero-intro">I’m Alex, a product engineer and designer crafting thoughtful interfaces for ambitious teams and curious people.</p><div className="hero-actions"><MagneticButton>Start a conversation</MagneticButton><a className="text-link" href="#work">Explore selected work <span>↓</span></a></div></div><div className="hero-orbit" aria-hidden="true"><div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="orbit-core"><span>AM</span></div><span className="orbit-label label-top">PRODUCT<br />ENGINEERING</span><span className="orbit-label label-bottom">01 — 05</span></div><div className="hero-footer"><span>Scroll to explore</span><span className="line" /><span>Based in Bengaluru · IST</span></div></section> }
+function About() { return <section id="about" className="section-wrap about-section"><Reveal><SectionLabel number="01" title="A little context" /></Reveal><div className="about-grid"><Reveal className="about-lead"><p>I build at the intersection of <span>clarity and character</span> — where an idea becomes something people can actually feel.</p></Reveal><Reveal><p className="muted-copy">For the last 7 years, I’ve partnered with founders and product teams to turn complex systems into simple, confident experiences. My work moves between strategy, interface design, and the code that makes it real.</p><a className="text-link" href="#contact">More about my approach <FiArrowUpRight /></a></Reveal></div><div className="stat-row"><Stat value="07" label="Years creating" /><Stat value="42" label="Products shipped" /><Stat value="18" label="Happy teams" /><Stat value="∞" label="Curiosity" /></div></section> }
+function SectionLabel({ number, title }) { return <div className="section-label"><span>{number}</span><span>{title}</span></div> }
+function Stat({ value, label }) { return <div className="stat"><strong>{value}</strong><span>{label}</span></div> }
+function Work() { return <section id="work" className="section-wrap work-section"><Reveal><SectionLabel number="02" title="Selected work" /></Reveal><Reveal className="section-heading-row"><h2>Some things I’ve<br /><em>helped shape.</em></h2><p className="muted-copy">A small selection of digital products, brand worlds, and experiments from the last few years.</p></Reveal><div className="project-grid">{projects.map((project, index) => <ProjectCard project={project} featured={index === 0} key={project.title} />)}</div><Reveal className="work-footer"><span>More work available on request</span><a className="text-link" href="https://github.com" target="_blank" rel="noreferrer">View GitHub <FiGithub /></a></Reveal></section> }
+function ProjectCard({ project, featured }) { return <Reveal className={`project-card ${featured ? 'featured' : ''}`}><Link to={`/projects/${project.title.toLowerCase().replaceAll(' ', '-')}`} className="project-image-wrap"><img src={project.image} alt={`${project.title} product preview`} /><span className="project-arrow"><FiArrowUpRight /></span></Link><div className="project-meta"><span>{project.number} / {project.type}</span><span>{project.tags.join(' · ')}</span></div><h3>{project.title}</h3><p>{project.description}</p></Reveal> }
+function Experience() { return <section className="section-wrap experience-section"><Reveal><SectionLabel number="03" title="The path so far" /></Reveal><div className="experience-grid"><Reveal><h2>Different hats,<br /><em>same curiosity.</em></h2><p className="muted-copy">I like the messy middle: the part where a good question becomes a useful thing.</p></Reveal><div className="timeline">{[['2022 — Now', 'Independent', 'Product engineer · designer'], ['2019 — 2022', 'Studio Koto', 'Senior product designer'], ['2017 — 2019', 'Orbit Labs', 'Frontend engineer']].map((item) => <Reveal className="timeline-item" key={item[0]}><span>{item[0]}</span><div><strong>{item[1]}</strong><p>{item[2]}</p></div><FiArrowUpRight /></Reveal>)}</div></div><div className="skill-cloud">{skills.map((skill, index) => <motion.span key={skill} whileHover={{ y: -5, rotate: index % 2 ? 2 : -2 }}>{skill}</motion.span>)}</div></section> }
+function Notes() { return <section id="notes" className="section-wrap notes-section"><Reveal><SectionLabel number="04" title="Notes from the field" /></Reveal><div className="notes-heading"><h2>Thinking out loud<br /><em>about the work.</em></h2><a className="text-link" href="#notes">Read all notes <FiArrowUpRight /></a></div><div className="notes-grid">{[['01', 'The case for slower interfaces', 'Thoughts on restraint, attention, and why a little friction can be kind.', '6 min read'], ['02', 'A design system is a promise', 'What happens when components become a shared language instead of a checklist.', '8 min read']].map((note) => <Reveal className="note-card" key={note[0]}><span>{note[0]}</span><div><h3>{note[1]}</h3><p>{note[2]}</p><small>{note[3]}</small></div><FiArrowUpRight /></Reveal>)}</div></section> }
+function Contact() { const [sent, setSent] = useState(false); return <section id="contact" className="contact-section"><div className="section-wrap"><Reveal><SectionLabel number="05" title="Have a good one?" /></Reveal><div className="contact-layout"><Reveal><h2>Let’s make<br /><em>something clear.</em></h2><p className="hero-intro">Tell me a little about what you’re working on. I’ll get back to you within a couple of days.</p><div className="contact-links"><a href="mailto:hello@alexmorgan.design"><FiMail /> hello@alexmorgan.design</a><a href="https://linkedin.com" target="_blank" rel="noreferrer"><FiLinkedin /> LinkedIn</a></div></Reveal><Reveal className="contact-form"><label>Name<input placeholder="Your name" /></label><label>Email<input type="email" placeholder="you@company.com" /></label><label>Tell me about it<textarea placeholder="A few words about the project..." rows="4" /></label><button className="button" type="button" onClick={() => setSent(true)}>{sent ? 'Message queued ✓' : 'Send inquiry'} <FiArrowUpRight /></button></Reveal></div></div></section> }
+function SocialDock() { return <div className="social-dock"><a href="https://github.com" target="_blank" rel="noreferrer" aria-label="GitHub"><FiGithub /></a><a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn"><FiLinkedin /></a><a href="mailto:hello@alexmorgan.design" aria-label="Email"><FiMail /></a></div> }
+function Footer() { return <footer className="footer section-wrap"><span>© 2025 Alex Morgan</span><span>Built with intention <FiCode /></span><a href="#top" aria-label="Back to top"><FiArrowUpRight /></a></footer> }
+function LoadingScreen() { return <div className="loading-screen"><div className="loading-mark">A</div><span>Loading experience</span></div> }
 export default App
